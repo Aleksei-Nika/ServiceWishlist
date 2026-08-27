@@ -1,0 +1,43 @@
+from .database import Base
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Integer, String, ForeignKey, Boolean
+
+class User(Base):
+    __tablename__ = 'users'
+
+    # поля
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, index=True)
+    username: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+
+    # звязи
+    wishlists: Mapped[list['Wishlist']] = relationship('Wishlist', back_populates='user', lazy='selectin')
+    items: Mapped[list['Item']] = relationship('Item', back_populates='user', lazy='selectin')
+
+
+class Wishlist(Base):
+    __tablename__ = 'wishlists'
+
+    # поля
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey('users.id'), nullable=False)
+
+    # связи
+    user: Mapped['User'] = relationship('User', back_populates='wishlists', lazy='selectin')
+    items: Mapped[list['Item']] = relationship('Item', back_populates='wishlist', lazy='selectin')
+
+
+class Item(Base):
+    __tablename__ = 'items'
+
+    # поля
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    price: Mapped[int] = mapped_column(Integer, nullable=True)
+    is_booked: Mapped[bool] = mapped_column(Boolean, default=False)
+    wishlist_id: Mapped[int] = mapped_column(Integer, ForeignKey('wishlists.id'), nullable=False)
+    booked_by_user_id: Mapped[int] = mapped_column(Integer, ForeignKey('users.id'), nullable=True)
+
+    # связи
+    wishlist: Mapped['Wishlist'] = relationship('Wishlist', back_populates='items', lazy='selectin')
+    user: Mapped['User'] = relationship('User', back_populates='items', lazy='selectin')
