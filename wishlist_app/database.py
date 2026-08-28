@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 import os
 
-DATABASE_URL = f"sqlite+aiosqlite:///{os.path.dirname(__file__)}wishlist.db"
+DATABASE_URL = f'sqlite+aiosqlite:///{os.path.join(os.path.dirname(__file__), "wishlist.db")}'
 
 engine = create_async_engine(DATABASE_URL, echo=True, connect_args={"check_same_thread": False})
 
@@ -16,8 +16,9 @@ async def get_db():
         try:
             yield session
             await session.commit()
-        except Exception:
+        except Exception as e:
             await session.rollback()
+            raise e
         finally:
             await session.close()
 

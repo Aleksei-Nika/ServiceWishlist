@@ -1,6 +1,6 @@
-.db
-.venv/
+*.db
+*.venv/
 venv/
 test.py
 __pycache__/
-.pyc
+*.pyc
