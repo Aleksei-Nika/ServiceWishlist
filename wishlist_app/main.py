@@ -12,7 +12,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title='Wishlist API',
     description='RESTFul API для формирования вишлистов и бронирования подарков',
-    version='1.0.1',
+    version='1.0.0',
     lifespan=lifespan
 )
 
