@@ -4,7 +4,7 @@ import os
 
 DATABASE_URL = f'sqlite+aiosqlite:///{os.path.join(os.path.dirname(__file__), "wishlist.db")}'
 
-engine = create_async_engine(DATABASE_URL, echo=True, connect_args={"check_same_thread": False})
+engine = create_async_engine(DATABASE_URL, echo=False, connect_args={"check_same_thread": False})
 
 async_session = async_sessionmaker(bind=engine, expire_on_commit=False)
 
