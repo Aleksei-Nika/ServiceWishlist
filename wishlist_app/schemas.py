@@ -1,9 +1,22 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import List, Optional
 
 # User schemas
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=1, max_length=20, description='Имя пользователя')
+    #email: str = Field(..., description='пароль')
+    password: str = Field(..., min_length=6, description='пароль')
+    repeat_password: str = Field(..., min_length=6, description='пароль')
+    
+    @model_validator(mode='after')
+    def check_password(self) -> 'UserCreate':
+        if self.password != self.repeat_password:
+            raise ValueError('Пароли не совпадают')
+        return self
+
+class UserAuthorization(BaseModel):
+    username: str = Field(..., min_length=1, max_length=20, description='Имя пользователя')
+    password: str = Field(..., min_length=6, description='пароль') 
 
 class UserRead(BaseModel):
     id: int = Field(..., description='ID пользователя')

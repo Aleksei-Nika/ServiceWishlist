@@ -2,19 +2,32 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlalchemy import select, exists
 from fastapi import HTTPException
-from .schemas import UserCreate, WishlistCreate, ItemCreate, ItemBook
+from .schemas import UserCreate, WishlistCreate, ItemCreate, ItemBook, UserAuthorization
 from .models import User, Wishlist, Item
+from .security.password import created_hash, verify_hash
 
 # USER
 async def create_user(db: AsyncSession, user_data: UserCreate) -> User:
     result = await db.execute(select(exists().where(User.username == user_data.username)))
     if result.scalar_one():
         raise HTTPException(status_code=400, detail=f'Пользователь с именем "{user_data.username}" существует')
-    new_user = User(username=user_data.username)
+    # result = await db.execute(select(exists().where(User.email == user_data.email)))
+    # if result.scalar_one():
+    #     raise HTTPException(status_code=400, detail=f'E-mail: {user_data.email} уже зарегестрирован')
+    new_user = User(
+        username=user_data.username,
+        hashed_password=created_hash(user_data.password))
     db.add(new_user)
     await db.flush()
     await db.refresh(new_user)
     return new_user
+
+async def authorization_user(db: AsyncSession, user_data:UserAuthorization) -> User:
+    result = await db.execute(select().where(User.username == user_data.username))
+    user = result.scalar_one_or_none()
+    if (not user) or (not verify_hash(user.hashed_password, created_hash(user_data.password))):
+        raise HTTPException(status_code=401, detail='Невернно введён логин или пароль')
+    return user
 
 async def get_all_users(db: AsyncSession) -> list[User]:
     result = await db.execute(select(User))
